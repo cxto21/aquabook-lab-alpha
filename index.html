@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aqua Book — The Living Current · Lab Alpha</title>
+<meta name="description" content="The living book of your project. Edit once, it ripples everywhere.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 52 L28 12 L32 20 L36 12 L56 52 L44 52 L32 30 L20 52 Z' fill='%230B6B5C'/%3E%3Cpath d='M14 42 Q24 36 32 42 T50 42' stroke='%2335D0BA' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#FBFAF6;--paper:#FFFDF7;--ink:#0B2E2A;--deep:#06333B;--aqua:#0B6B5C;--bright:#14B8A6;--current:#35D0BA;--mist:#D9F2EC;--muted:#43554E;--line:#CFE6DF;--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);
+background:linear-gradient(120deg,#06333B,#0A5563 45%,#0E7C86 75%,#19A7A0);min-height:100dvh}
+:focus-visible{outline:3px solid var(--current);outline-offset:2px;border-radius:6px}
+button{font:inherit;cursor:pointer}button{min-height:40px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:99}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;color:#fff;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-style:italic;font-size:26px;font-weight:700}
+.logo svg{width:38px;height:38px;background:var(--ivory);border-radius:11px;padding:5px}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:5px 9px;border-radius:999px}
+.jump{flex:1;min-width:180px;max-width:520px;margin-left:auto;display:flex;gap:8px}
+.jump input{flex:1;border:0;border-radius:999px;padding:12px 18px;font:inherit}
+.pill{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700}
+.pill[aria-pressed="true"]{background:#fff;color:var(--deep)}
+main{display:grid;grid-template-columns:250px 1fr 320px;gap:14px;padding:0 14px 14px;align-items:start}
+.panel{background:rgba(251,250,246,.96);border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.panel h2{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--aqua);margin:0 0 10px}
+select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font:inherit;background:#fff}
+.project{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;margin:8px 0;font-weight:700}
+.project small{display:block;color:var(--muted);font-weight:400}
+.project[aria-current="true"]{border-color:var(--aqua);background:var(--mist)}
+.tree{margin-top:12px}.chapter{margin:10px 0}
+.chapter>button{width:100%;text-align:left;background:none;border:0;font-weight:800;color:var(--deep);display:flex;gap:8px;align-items:center}
+.chapter .num{font-family:'IBM Plex Mono',monospace;color:var(--aqua);font-size:12px}
+.folio{display:flex;width:100%;text-align:left;background:none;border:0;padding:7px 8px 7px 34px;border-radius:9px;color:var(--muted);align-items:center;gap:7px}
+.folio:hover{background:var(--mist)}.folio[aria-current="page"]{background:var(--mist);color:var(--ink);font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bright);flex:none}
+.stage{min-width:0}
+.crumb{color:#fff;font-family:Fraunces,serif;font-style:italic;font-size:19px;margin:4px 4px 10px}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--paper);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);min-height:640px}
+.spread.single{grid-template-columns:1fr;max-width:620px;margin:auto}
+.sheet{padding:42px 40px;position:relative;background:linear-gradient(180deg,#FFFDF7,#F7F2E7)}
+.sheet+.sheet{border-left:1px solid #E7DFCE;box-shadow:inset 18px 0 28px -18px rgba(11,46,42,.35)}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--aqua)}
+.sheet h1{font-family:Fraunces,serif;font-size:44px;line-height:1.02;margin:12px 0}
+.sheet h2{font-family:Fraunces,serif;font-size:30px;margin:10px 0}
+.sheet p{font-size:16.5px;line-height:1.65;color:#243B36}
+.token{border-bottom:2px dotted var(--bright);background:rgba(53,208,186,.14);border-radius:4px;padding:0 2px;cursor:pointer}
+.token:hover{background:rgba(53,208,186,.3)}
+.ripple{animation:ripple 1.4s ease}@keyframes ripple{0%{background:rgba(53,208,186,.65)}100%{background:rgba(53,208,186,.14)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stat{display:flex;gap:12px;margin:22px 0}.stat div{flex:1;background:var(--mist);border-radius:14px;padding:14px}
+.stat b{font-family:Fraunces,serif;font-size:28px;display:block}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.navrow button{border:0;border-radius:999px;padding:11px 18px;background:#fff;font-weight:800;color:var(--deep)}
+.modebanner{display:none;background:#FFF3CD;color:#5A4300;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:700}
+body.editing .modebanner{display:block}
+body.editing .editable{outline:1.5px dashed var(--bright);outline-offset:3px;border-radius:6px}
+.margin .value{width:100%;min-height:96px;border:1px solid var(--line);border-radius:13px;padding:12px;font:inherit}
+.primary{width:100%;border:0;border-radius:999px;background:var(--aqua);color:#fff;padding:13px;font-weight:800;margin-top:10px}
+.ghost{width:100%;border:1px solid var(--line);border-radius:999px;background:#fff;padding:11px;font-weight:700;margin-top:8px}
+.usage{font-size:13.5px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)}
+.proposal{background:var(--mist);border-radius:15px;padding:14px;margin-top:14px}
+.proposal p{margin:6px 0;line-height:1.5}
+.row{display:flex;gap:8px}.row button{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:13px 20px;border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.35);display:none;z-index:50;max-width:92vw;text-align:center}
+.mobilebar{display:none}
+footer{color:rgba(255,255,255,.9);padding:0 22px 18px;font-family:'IBM Plex Mono',monospace;font-size:12px}
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(520px,92vw);width:520px}
+dialog::backdrop{background:rgba(6,51,59,.55)}
+dialog label{display:block;font-weight:700;margin:12px 0 5px}
+dialog input,dialog select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;font:inherit}
+@media(max-width:1050px){main{grid-template-columns:220px 1fr}.margin{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:0 10px 86px}.spine{display:none}.spine.open{display:block}
+.spread{grid-template-columns:1fr;min-height:auto}.sheet{padding:30px 24px}.sheet h1{font-size:36px}
+.mobilebar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border-radius:999px;padding:6px;gap:4px;box-shadow:0 16px 40px rgba(0,0,0,.3);z-index:40}
+.mobilebar button{flex:1;border:0;background:none;border-radius:999px;font-weight:800;padding:11px 4px}
+.jump{order:3;max-width:none}}
+</style></head>
+<body>
+<a class="skip" href="#sheet">Skip to sheet</a>
+<header>
+ <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52 L28 12 L32 20 L36 12 L56 52 L44 52 L32 30 L20 52 Z" fill="#0B6B5C"/><path d="M14 42 Q24 36 32 42 T50 42" stroke="#35D0BA" stroke-width="4" fill="none" stroke-linecap="round"/></svg>Aqua Book</div>
+ <span class="lab">Lab Alpha · Living Current</span>
+ <div class="jump"><input id="jump" type="search" placeholder="Jump to folio, $artifact…  (⌘K)" aria-label="Jump to folio or artifact"></div>
+ <button class="pill" id="observeBtn" aria-pressed="true">Observe</button>
+ <button class="pill" id="editBtn" aria-pressed="false">Edit ✎</button>
+</header>
+<main>
+ <aside class="panel spine" id="spine" aria-label="Book spine">
+  <h2>Organization</h2>
+  <select id="org" aria-label="Organization"><option>Naiam Studio</option><option>Ignacio W3</option></select>
+  <h2 style="margin-top:16px">Projects · books</h2>
+  <div id="projects"></div>
+  <button class="ghost" id="newProject">+ New book</button>
+  <nav class="tree" id="tree" aria-label="Chapters and folios"></nav>
+  <button class="ghost" id="addSheet">+ Add folio</button>
+ </aside>
+
+ <section class="stage">
+  <div class="modebanner" role="status">✎ Editing — click any dotted $artifact or text. Changes save once and ripple everywhere.</div>
+  <div class="crumb" id="crumb"></div>
+  <div class="spread" id="spread"></div>
+  <div class="navrow"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+ </section>
+
+ <aside class="panel margin" aria-label="Margin">
+  <h2>Margin · selected artifact</h2>
+  <div id="inspector"></div>
+  <div class="proposal" id="proposal">
+   <h2>Agent proposal · Wally</h2>
+   <p id="proposalText"></p>
+   <div class="row"><button class="primary" id="approve">Approve</button><button class="ghost" id="reject">Reject</button></div>
+  </div>
+  <h2 style="margin-top:18px">Current · activity</h2>
+  <div id="activity" aria-live="polite"></div>
+  <button class="ghost" id="exportBtn">Export book (.md)</button>
+ </aside>
+</main>
+<footer id="folioLine"></footer>
+<nav class="mobilebar" aria-label="Mobile">
+ <button id="mIndex">Index</button><button id="mJump">Jump</button><button id="mEdit">Edit</button><button id="mAgents">Agents</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="sheetDialog" aria-labelledby="sheetTitle">
+ <h2 id="sheetTitle" style="font-family:Fraunces,serif">Add folio</h2>
+ <label for="sheetName">Title</label><input id="sheetName" placeholder="e.g. Pricing tiers">
+ <label for="sheetChapter">Chapter</label><select id="sheetChapter"></select>
+ <div class="row" style="margin-top:16px"><button class="primary" id="sheetCreate">Create folio</button><button class="ghost" id="sheetCancel">Cancel</button></div>
+</dialog>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHAPTERS=['Identity','Market','Strategy','Product','Pricing','Sales','Operations','Roadmap'];
+function book(name,pitch,audience,price){
+ return {name,artifacts:{
+  '$name':name,'$pitch':pitch,'$audience':audience,'$price':price,
+  '$promise':'One source of truth your team and your agents can trust.'},
+ folios:[
+  {ch:0,title:'Cover',body:'<h1>$name</h1><p style="font-size:21px">$pitch</p><p>$promise</p>'},
+  {ch:0,title:'Identity',body:'<h2>Who we are</h2><p>$name exists for $audience.</p><p>Our promise: $promise</p>'},
+  {ch:1,title:'Audience',body:'<h2>The reader</h2><p>Built first for $audience — people who feel the cost of scattered truth.</p>'},
+  {ch:2,title:'Positioning',body:'<h2>Positioning</h2><p>$pitch</p><p>Unlike folders and wikis, $name keeps every number, name and promise in sync.</p>'},
+  {ch:3,title:'Product',body:'<h2>The book</h2><p>Chapters, folios and synced $artifacts. Edit $pitch once — cover, summary and website follow.</p>'},
+  {ch:4,title:'Pricing',body:'<h2>Pricing</h2><p>Starts at $price. $name grows with the project, not with seats.</p>'},
+  {ch:5,title:'Sales story',body:'<h2>Sales story</h2><p>“If you like quality, come to $name.” $pitch</p>'},
+  {ch:7,title:'Roadmap',body:'<h2>Roadmap</h2><p>Next: agent proposals with approval, triggers on $price changes, public observe links.</p>'}]};
+}
+const DB={projects:[
+ book('Aqua Book','The living book of your project — written once, true everywhere.','founders and small studios who work with AI agents','$12/mo'),
+ book('Orange Yachts','Private yacht days in Orange County, booked in one message.','groups celebrating on the water','$1,900/day'),
+ book('Mizpa','A calm home for family memory and decisions.','families keeping their story together','Free')],
+ activity:['Wally proposed a sharper $pitch · 2 min ago','You edited $price · yesterday']};
+let pi=0, fi=0, selected='$pitch', editing=false;
+const $=s=>document.querySelector(s);
+const proj=()=>DB.projects[pi];
+function folioId(f,i){return String(f.ch+1).padStart(2,'0')+'.'+String(i+1).padStart(2,'0')}
+function usages(sel){return proj().folios.filter(f=>f.body.includes(sel)).map((f,i)=>folioId(f,proj().folios.indexOf(f))+' '+f.title)}
+function renderTokens(html){
+ return html.replace(/\$[a-zA-Z]+/g,m=>{
+  const v=proj().artifacts[m]; if(v===undefined) return '<span class="token" data-token="'+esc(m)+'" tabindex="0" role="button" aria-label="Create artifact '+esc(m)+'">'+esc(m)+'</span>';
+  return '<span class="token editable" data-token="'+esc(m)+'" tabindex="0" role="button" aria-label="Synced artifact '+esc(m)+', used in '+usages(m).length+' places">'+esc(v)+'</span>'});
+}
+function sheetHTML(f,i){
+ return '<article class="sheet" id="sheet"><div class="kicker">'+esc(folioId(f,i))+' · '+esc(CHAPTERS[f.ch])+'</div>'
+ +renderTokens(f.body)
+ +(i===0?'<div class="stat"><div><b>'+proj().folios.length+'</b>folios</div><div><b>'+Object.keys(proj().artifacts).length+'</b>synced $</div><div><b>8</b>chapters</div></div>':'')
+ +'<p style="color:var(--muted);font-size:13px;margin-top:34px">'+esc(proj().artifacts['$name'])+' · folio '+esc(folioId(f,i))+'</p></article>';
+}
+function render(){
+ $('#projects').innerHTML=DB.projects.map((p,i)=>'<button class="project" data-p="'+i+'" aria-current="'+(i===pi)+'">'+esc(p.artifacts['$name'])+'<small>'+esc(p.artifacts['$pitch'])+'</small></button>').join('');
+ let tree='';
+ CHAPTERS.forEach((c,ci)=>{
+  const fs=proj().folios.map((f,i)=>({f,i})).filter(x=>x.f.ch===ci);
+  tree+='<div class="chapter"><button data-ch="'+ci+'"><span class="num">'+String(ci+1).padStart(2,'0')+'</span>'+esc(c)+'</button>'
+   +fs.map(({f,i})=>'<button class="folio" data-f="'+i+'" aria-current="'+(i===fi?'page':'false')+'">'+(f.body.includes(selected)?'<span class="dot" aria-hidden="true"></span>':'')+esc(folioId(f,i))+' '+esc(f.title)+'</button>').join('')+'</div>';
+ });
+ $('#tree').innerHTML=tree;
+ const f=proj().folios[fi], next=proj().folios[fi+1];
+ const single=fi===0||!next;
+ $('#spread').className='spread'+(single?' single':'');
+ $('#spread').innerHTML=sheetHTML(f,fi)+(single?'':sheetHTML(next,fi+1));
+ $('#crumb').textContent=proj().artifacts['$name']+'  /  '+CHAPTERS[f.ch]+'  /  '+folioId(f,fi)+' '+f.title;
+ $('#folioLine').textContent='Folio '+folioId(f,fi)+' · '+usages(selected).length+' places use '+selected+' · Lab Alpha mock data, saved locally';
+ renderInspector(); renderActivity();
+ document.title=proj().artifacts['$name']+' · Aqua Book';
+}
+function renderInspector(){
+ const v=proj().artifacts[selected]??'';
+ $('#inspector').innerHTML='<div class="kicker" style="font-size:13px">'+esc(selected)+'</div>'
+ +'<label for="artValue" style="font-weight:700;display:block;margin:8px 0 5px">Value — edit once</label>'
+ +'<textarea class="value" id="artValue">'+esc(v)+'</textarea>'
+ +'<button class="primary" id="saveArt">Save &amp; ripple to '+usages(selected).length+' places</button>'
+ +'<button class="ghost" id="newArt">+ New $artifact</button>'
+ +'<h2 style="margin-top:16px">Used in</h2>'
+ +(usages(selected).map(u=>'<div class="usage">'+esc(u)+'</div>').join('')||'<div class="usage">Not used yet — type '+esc(selected)+' in a folio.</div>');
+ $('#saveArt').onclick=saveArtifact;
+ $('#newArt').onclick=()=>{
+   const name=prompt('Artifact selector, e.g. $tagline'); if(!name) return;
+   const sel=name.startsWith('$')?name:'$'+name;
+   if(proj().artifacts[sel]!==undefined){toast(sel+' already exists');selected=sel;render();return}
+   proj().artifacts[sel]='New value — edit me in the margin.'; selected=sel;
+   DB.activity.unshift('You created '+sel); render(); toast(sel+' created');
+ };
+}
+function renderActivity(){$('#activity').innerHTML=DB.activity.slice(0,5).map(a=>'<div class="usage">'+esc(a)+'</div>').join('')}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3600)}
+function saveArtifact(){
+ const v=$('#artValue').value.trim(); if(!v){toast('Value cannot be empty');return}
+ proj().artifacts[selected]=v;
+ DB.activity.unshift('You edited '+selected+' → '+usages(selected).length+' places');
+ render();
+ document.querySelectorAll('[data-token="'+selected+'"]').forEach(el=>el.classList.add('ripple'));
+ toast(selected+' updated in '+usages(selected).length+' places · '+usages(selected).join(', '));
+ persist();
+}
+function persist(){try{localStorage.setItem('lab-alpha',JSON.stringify(DB))}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem('lab-alpha'));if(saved&&saved.projects)Object.assign(DB,saved)}catch(e){}
+$('#proposalText').textContent='Wally suggests $pitch → “Your project, as a living book your agents can edit.”';
+$('#approve').onclick=()=>{selected='$pitch';proj().artifacts['$pitch']='Your project, as a living book your agents can edit.';
+ DB.activity.unshift('You approved Wally’s $pitch proposal');$('#proposal').style.display='none';render();persist();
+ document.querySelectorAll('[data-token="$pitch"]').forEach(el=>el.classList.add('ripple'));
+ toast('$pitch approved and rippled to '+usages('$pitch').length+' places')};
+$('#reject').onclick=()=>{$('#proposal').style.display='none';DB.activity.unshift('You rejected Wally’s proposal');renderActivity();toast('Proposal rejected — nothing changed')};
+function setMode(edit){editing=edit;document.body.classList.toggle('editing',edit);
+ $('#editBtn').setAttribute('aria-pressed',edit);$('#observeBtn').setAttribute('aria-pressed',!edit);
+ toast(edit?'Edit mode — click a dotted $artifact':'Observe mode — clean reading')}
+$('#editBtn').onclick=()=>setMode(true);$('#observeBtn').onclick=()=>setMode(false);
+$('#prev').onclick=()=>{fi=Math.max(0,fi-(fi<=1?1:2));render()};
+$('#next').onclick=()=>{fi=Math.min(proj().folios.length-1,fi+(fi===0?1:2));render()};
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-p]'); if(p){pi=+p.dataset.p;fi=0;render();toast('Opened '+proj().artifacts['$name']);return}
+ const f=e.target.closest('[data-f]'); if(f){fi=+f.dataset.f;render();$('#spine').classList.remove('open');return}
+ const t=e.target.closest('[data-token]'); if(t){selected=t.dataset.token;
+   if(proj().artifacts[selected]===undefined){proj().artifacts[selected]='New value — edit me.';toast(selected+' created from token')}
+   render();const v=$('#artValue');if(v)v.focus();return}
+});
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#jump').focus()}
+ if(e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))$('#next').click();
+ if(e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))$('#prev').click();
+ if(e.key==='Enter'&&document.activeElement.dataset&&document.activeElement.dataset.token)document.activeElement.click();
+});
+$('#jump').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase(); if(q.length<2)return;
+ if(q.startsWith('$')&&proj().artifacts[q]!==undefined){selected=q;render();return}
+ const i=proj().folios.findIndex(f=>(f.title+' '+CHAPTERS[f.ch]).toLowerCase().includes(q));
+ if(i>=0){fi=i;render()}
+});
+$('#addSheet').onclick=()=>{
+ $('#sheetChapter').innerHTML=CHAPTERS.map((c,i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' '+esc(c)+'</option>').join('');
+ $('#sheetDialog').showModal();$('#sheetName').focus()};
+$('#sheetCancel').onclick=()=>$('#sheetDialog').close();
+$('#sheetCreate').onclick=()=>{
+ const title=$('#sheetName').value.trim()||'Untitled folio';
+ proj().folios.push({ch:+$('#sheetChapter').value,title,body:'<h2>'+esc(title)+'</h2><p>Write here. Mention $pitch or $name and it stays in sync.</p>'});
+ fi=proj().folios.length-1;$('#sheetDialog').close();render();persist();toast('Folio created in '+CHAPTERS[proj().folios[fi].ch])};
+$('#newProject').onclick=()=>{
+ const name=prompt('Book name');if(!name)return;
+ DB.projects.push(book(name,'A new living book.','its first readers','$12/mo'));
+ pi=DB.projects.length-1;fi=0;render();persist();toast('Book bound: '+name)};
+$('#exportBtn').onclick=()=>{
+ const md='# '+proj().artifacts['$name']+'\n\n'+Object.entries(proj().artifacts).map(([k,v])=>k+' = '+v).join('\n')
+ +'\n\n'+proj().folios.map((f,i)=>'## '+folioId(f,i)+' '+f.title+'\n'+f.body.replace(/<[^>]+>/g,'')).join('\n\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+ a.download=proj().artifacts['$name'].toLowerCase().replace(/\s+/g,'-')+'.md';a.click();toast('Book exported as Markdown')};
+$('#mIndex').onclick=()=>$('#spine').classList.toggle('open');
+$('#mJump').onclick=()=>$('#jump').focus();
+$('#mEdit').onclick=()=>setMode(!editing);
+$('#mAgents').onclick=()=>document.querySelector('.margin').scrollIntoView({behavior:'smooth'});
+render();
+</script></body></html>
