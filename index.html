@@ -65,6 +65,15 @@ body.editing .editable{outline:1.5px dashed var(--bright);outline-offset:3px;bor
 .row{display:flex;gap:8px}.row button{flex:1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:13px 20px;border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.35);display:none;z-index:50;max-width:92vw;text-align:center}
 .mobilebar{display:none}
+.coach{background:#fff;border-radius:18px;padding:16px 18px;margin:0 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.coach ol{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;padding-left:20px}.coach li{flex:1;min-width:150px;line-height:1.45}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;font-weight:800;padding:9px 4px}
+.tabs button[aria-selected="true"]{background:var(--aqua);color:#fff}
+.cover{height:54px;border-radius:10px;margin-bottom:8px;background:linear-gradient(135deg,#0A5563,#14B8A6);position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;left:10px;top:0;bottom:0;width:3px;background:rgba(255,255,255,.55)}
+.cover span{position:absolute;left:20px;bottom:8px;color:#fff;font-family:Fraunces,serif;font-style:italic;font-size:18px}
+.badge{background:var(--bright);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
+#undoBtn{display:none}
 footer{color:rgba(255,255,255,.9);padding:0 22px 18px;font-family:'IBM Plex Mono',monospace;font-size:12px}
 dialog{border:0;border-radius:20px;padding:24px;max-width:min(520px,92vw);width:520px}
 dialog::backdrop{background:rgba(6,51,59,.55)}
@@ -86,6 +95,15 @@ dialog input,dialog select{width:100%;padding:11px;border:1px solid var(--line);
  <button class="pill" id="observeBtn" aria-pressed="true">Observe</button>
  <button class="pill" id="editBtn" aria-pressed="false">Edit ✎</button>
 </header>
+<section class="coach" id="coach" aria-label="Getting started">
+ <strong style="font-family:Fraunces,serif;font-size:20px">A shared detail, alive everywhere.</strong>
+ <span style="color:var(--muted)"> Agents suggest. You decide.</span>
+ <ol><li><b>Open a book</b> — each project is one living book.</li>
+ <li><b>Click a dotted detail</b> like the pitch — it is connected everywhere it appears.</li>
+ <li><b>Edit once, ripple</b> — every page updates, with Undo if you change your mind.</li>
+ <li><b>Review suggestions</b> — approve or reject what Wally proposes.</li></ol>
+ <button class="pill" style="background:var(--aqua);border:0" id="coachDone">Got it — start reading</button>
+</section>
 <main>
  <aside class="panel spine" id="spine" aria-label="Book spine">
   <h2>Organization</h2>
@@ -105,15 +123,18 @@ dialog input,dialog select{width:100%;padding:11px;border:1px solid var(--line);
  </section>
 
  <aside class="panel margin" aria-label="Margin">
-  <h2>Margin · selected artifact</h2>
-  <div id="inspector"></div>
-  <div class="proposal" id="proposal">
+  <div class="tabs" role="tablist" aria-label="Margin">
+   <button role="tab" aria-selected="true" data-tab="artifact">Shared detail</button>
+   <button role="tab" aria-selected="false" data-tab="waiting">Waiting for you <span class="badge" id="waitCount">1</span></button>
+   <button role="tab" aria-selected="false" data-tab="activity">Activity</button>
+  </div>
+  <div id="tab-artifact"><div id="inspector"></div></div>
+  <div id="tab-waiting" hidden><div class="proposal" id="proposal">
    <h2>Agent proposal · Wally</h2>
    <p id="proposalText"></p>
    <div class="row"><button class="primary" id="approve">Approve</button><button class="ghost" id="reject">Reject</button></div>
   </div>
-  <h2 style="margin-top:18px">Current · activity</h2>
-  <div id="activity" aria-live="polite"></div>
+  </div><div id="tab-activity" hidden><h2>Current · activity</h2><div id="activity" aria-live="polite"></div></div>
   <button class="ghost" id="exportBtn">Export book (.md)</button>
  </aside>
 </main>
@@ -152,7 +173,7 @@ const DB={projects:[
  book('Orange Yachts','Private yacht days in Orange County, booked in one message.','groups celebrating on the water','$1,900/day'),
  book('Mizpa','A calm home for family memory and decisions.','families keeping their story together','Free')],
  activity:['Wally proposed a sharper $pitch · 2 min ago','You edited $price · yesterday']};
-let pi=0, fi=0, selected='$pitch', editing=false;
+let pi=0, fi=0, selected='$pitch', editing=false, undoStack=[];
 const $=s=>document.querySelector(s);
 const proj=()=>DB.projects[pi];
 function folioId(f,i){return String(f.ch+1).padStart(2,'0')+'.'+String(i+1).padStart(2,'0')}
@@ -169,7 +190,7 @@ function sheetHTML(f,i){
  +'<p style="color:var(--muted);font-size:13px;margin-top:34px">'+esc(proj().artifacts['$name'])+' · folio '+esc(folioId(f,i))+'</p></article>';
 }
 function render(){
- $('#projects').innerHTML=DB.projects.map((p,i)=>'<button class="project" data-p="'+i+'" aria-current="'+(i===pi)+'">'+esc(p.artifacts['$name'])+'<small>'+esc(p.artifacts['$pitch'])+'</small></button>').join('');
+ $('#projects').innerHTML=DB.projects.map((p,i)=>'<button class="project" data-p="'+i+'" aria-current="'+(i===pi)+'"><span class="cover"><span>'+esc(p.artifacts['$name'])+'</span></span>'+esc(p.artifacts['$name'])+'<small>'+esc(p.artifacts['$pitch'])+'</small></button>').join('');
  let tree='';
  CHAPTERS.forEach((c,ci)=>{
   const fs=proj().folios.map((f,i)=>({f,i})).filter(x=>x.f.ch===ci);
@@ -181,7 +202,7 @@ function render(){
  const single=fi===0||!next;
  $('#spread').className='spread'+(single?' single':'');
  $('#spread').innerHTML=sheetHTML(f,fi)+(single?'':sheetHTML(next,fi+1));
- $('#crumb').textContent=proj().artifacts['$name']+'  /  '+CHAPTERS[f.ch]+'  /  '+folioId(f,fi)+' '+f.title;
+ $('#crumb').textContent=proj().artifacts['$name']+'  ›  Chapter: '+CHAPTERS[f.ch]+'  ›  Page '+folioId(f,fi)+' '+f.title;
  $('#folioLine').textContent='Folio '+folioId(f,fi)+' · '+usages(selected).length+' places use '+selected+' · Lab Alpha mock data, saved locally';
  renderInspector(); renderActivity();
  document.title=proj().artifacts['$name']+' · Aqua Book';
@@ -205,24 +226,28 @@ function renderInspector(){
  };
 }
 function renderActivity(){$('#activity').innerHTML=DB.activity.slice(0,5).map(a=>'<div class="usage">'+esc(a)+'</div>').join('')}
-function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3600)}
+function toast(msg,undo){const t=$('#toast');t.textContent=msg+' ';t.style.display='block';
+ if(undo&&undoStack.length){const b=document.createElement('button');b.textContent='Undo';b.id='undoBtn';b.style.cssText='display:inline-block;margin-left:8px;border:0;border-radius:999px;padding:6px 14px;font-weight:800;background:#fff;color:var(--deep)';
+ b.onclick=()=>{const u=undoStack.pop();DB.projects[u.pi].artifacts[u.sel]=u.prev;selected=u.sel;render();persist();toast('Undone — '+u.sel+' restored')};t.appendChild(b)}
+ setTimeout(()=>t.style.display='none',5200)}
 function saveArtifact(){
  const v=$('#artValue').value.trim(); if(!v){toast('Value cannot be empty');return}
+ undoStack.push({sel:selected,prev:proj().artifacts[selected],pi});
  proj().artifacts[selected]=v;
  DB.activity.unshift('You edited '+selected+' → '+usages(selected).length+' places');
  render();
  document.querySelectorAll('[data-token="'+selected+'"]').forEach(el=>el.classList.add('ripple'));
- toast(selected+' updated in '+usages(selected).length+' places · '+usages(selected).join(', '));
+ toast(selected+' updated in '+usages(selected).length+' places · '+usages(selected).join(', '),true);
  persist();
 }
 function persist(){try{localStorage.setItem('lab-alpha',JSON.stringify(DB))}catch(e){}}
 try{const saved=JSON.parse(localStorage.getItem('lab-alpha'));if(saved&&saved.projects)Object.assign(DB,saved)}catch(e){}
 $('#proposalText').textContent='Wally suggests $pitch → “Your project, as a living book your agents can edit.”';
 $('#approve').onclick=()=>{selected='$pitch';proj().artifacts['$pitch']='Your project, as a living book your agents can edit.';
- DB.activity.unshift('You approved Wally’s $pitch proposal');$('#proposal').style.display='none';render();persist();
+ DB.activity.unshift('You approved Wally’s $pitch proposal');$('#proposal').style.display='none';$('#waitCount').textContent='0';render();persist();
  document.querySelectorAll('[data-token="$pitch"]').forEach(el=>el.classList.add('ripple'));
  toast('$pitch approved and rippled to '+usages('$pitch').length+' places')};
-$('#reject').onclick=()=>{$('#proposal').style.display='none';DB.activity.unshift('You rejected Wally’s proposal');renderActivity();toast('Proposal rejected — nothing changed')};
+$('#reject').onclick=()=>{$('#proposal').style.display='none';$('#waitCount').textContent='0';DB.activity.unshift('You rejected Wally’s proposal');renderActivity();toast('Proposal rejected — nothing changed')};
 function setMode(edit){editing=edit;document.body.classList.toggle('editing',edit);
  $('#editBtn').setAttribute('aria-pressed',edit);$('#observeBtn').setAttribute('aria-pressed',!edit);
  toast(edit?'Edit mode — click a dotted $artifact':'Observe mode — clean reading')}
@@ -269,5 +294,11 @@ $('#mIndex').onclick=()=>$('#spine').classList.toggle('open');
 $('#mJump').onclick=()=>$('#jump').focus();
 $('#mEdit').onclick=()=>setMode(!editing);
 $('#mAgents').onclick=()=>document.querySelector('.margin').scrollIntoView({behavior:'smooth'});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['artifact','waiting','activity'].forEach(k=>document.getElementById('tab-'+k).hidden=k!==b.dataset.tab);});
+try{if(localStorage.getItem('lab-alpha-coach'))$('#coach').style.display='none'}catch(e){}
+$('#coachDone').onclick=()=>{$('#coach').style.display='none';try{localStorage.setItem('lab-alpha-coach','1')}catch(e){}};
+$('#mAgents').onclick=()=>{document.querySelector('[data-tab="waiting"]').click();document.querySelector('.margin').scrollIntoView({behavior:'smooth'})};
 render();
 </script></body></html>
